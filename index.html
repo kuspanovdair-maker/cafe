@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кафе «Уют»</title>
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#c8372d;--yellow:#ffc247;--dark:#2b1a14;--cream:#fff7ea}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font:16px/1.6 'Montserrat',Arial,sans-serif;background:var(--cream);color:var(--dark)}
+h1,h2,.logo{font-family:'Lobster',cursive;font-weight:400;line-height:1.2}
+section{scroll-margin-top:64px}
+.nav{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:12px 5%;background:var(--dark)}
+.nav a{color:var(--cream);text-decoration:none;font-weight:600;font-size:14px}
+.nav a:hover{color:var(--yellow)}
+.nav .logo{font-size:28px;font-weight:400;color:var(--yellow)}
+#links{display:flex;gap:18px}
+#burger{display:none;background:none;border:0;color:var(--cream);font-size:26px;cursor:pointer}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:40px;align-items:center;padding:60px 5%;background:linear-gradient(135deg,#e8643c,var(--red) 50%,#6e1712);color:#fff}
+.hero h1{font-size:clamp(44px,7vw,76px);margin:12px 0}
+.hall{width:100%;border-radius:28px;box-shadow:0 20px 40px #0005}
+.badge{display:inline-block;background:#0004;padding:5px 14px;border-radius:30px;font-size:14px;font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:24px}
+.btn{display:inline-block;border:0;cursor:pointer;font:800 15px 'Montserrat',Arial,sans-serif;text-decoration:none;text-align:center;padding:13px 24px;border-radius:40px;background:var(--yellow);color:var(--dark);box-shadow:0 5px 0 #c68a12;transition:transform .15s}
+.btn:hover{transform:translateY(-3px)}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.light{background:#fff;box-shadow:0 5px 0 #bbb}
+.btn.small{padding:8px 14px;font-size:13px}
+.section{max-width:1100px;margin:auto;padding:60px 5% 10px}
+.section>h2,.split h2{color:var(--red);font-size:38px;margin-bottom:22px;text-align:center}
+.center{text-align:center;margin-bottom:18px;font-weight:600}
+.grid,.split{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.split{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.split ul{padding-left:20px}
+.card,.dish,details{background:#fff;border-radius:22px;box-shadow:0 8px 28px #50200018}
+.card{padding:26px}
+.filters{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:24px}
+.chip{border:2px solid var(--red);background:none;color:var(--red);border-radius:30px;padding:8px 18px;font:600 14px 'Montserrat',Arial,sans-serif;cursor:pointer}
+.chip.active{background:var(--red);color:#fff}
+.dish{overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,opacity .6s}
+.dish[hidden]{display:none}
+.dish:hover{transform:translateY(-8px)}
+.pic{display:block;width:100%;transition:transform .4s}
+.dish:hover .pic{transform:scale(1.08)}
+.dish-body{position:relative;flex:1;display:flex;flex-direction:column;padding:16px;background:#fff}
+.dish-body p{font-size:14px;opacity:.75;flex:1}
+.dish-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:14px}
+.dish-foot strong{color:var(--red);font-size:19px}
+.form{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));max-width:720px;margin:24px auto}
+.form label{font-weight:600;font-size:14px;min-width:0}
+input:not([type=radio]),select,textarea{display:block;width:100%;margin-top:5px;padding:11px;border:2px solid #eadbc8;border-radius:12px;font:inherit;background:#fffdf9;color:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--red);outline:0}
+.wide{grid-column:1/-1}
+.stars{border:0;display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center}
+.stars legend{font-weight:600;font-size:14px}
+.stars input{position:absolute;opacity:0;width:1px}
+.stars label{font-size:36px;color:#ddd;cursor:pointer;padding-right:4px}
+.stars input:checked~label,.stars label:hover,.stars label:hover~label{color:#f5a400}
+.stars input:focus-visible+label{outline:2px solid var(--red)}
+.job button{margin-top:14px}
+details{padding:16px 22px;margin-bottom:12px}
+summary{font-weight:600;cursor:pointer}
+footer{margin-top:60px;background:var(--dark);color:var(--cream);text-align:center;padding:50px 20px 100px}
+footer h2{color:var(--yellow);font-size:38px}
+.cart-btn{position:fixed;right:16px;bottom:16px;z-index:6}
+.bump{animation:bump .4s}
+dialog{margin:auto;width:min(92vw,420px);border:0;border-radius:24px;padding:26px;background:var(--cream);color:var(--dark)}
+dialog::backdrop{background:#1e0a05bb}
+dialog ul{list-style:none;margin:12px 0}
+dialog li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #eadbc8}
+dialog li button{border:0;background:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer}
+dialog .btn{margin:10px 6px 0 0}
+#toast{position:fixed;left:50%;bottom:90px;z-index:20;width:min(90vw,420px);transform:translateX(-50%);background:var(--dark);color:#fff;padding:14px 18px;border-radius:14px;text-align:center;opacity:0;pointer-events:none;transition:.3s}
+#toast.show{opacity:1}
+.fall{position:fixed;top:-60px;z-index:15;font-size:40px;pointer-events:none;animation:fall 2.5s linear forwards}
+.js .reveal{opacity:0}
+.js .reveal.visible{opacity:1;transition:opacity .6s,transform .3s}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+@keyframes bump{50%{transform:scale(1.2)}}
+@media(max-width:760px){#burger{display:block}#links{display:none;width:100%;flex-direction:column;gap:6px;padding-top:10px}#links.open{display:flex}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fall{display:none}}
+.promo{text-align:center;background:var(--yellow)}
+.promo h2{color:var(--red)}
+.promo b{font-size:30px;color:var(--red)}
+.promo .btn{background:#fff;margin-top:10px}
+#search{max-width:420px;margin:0 auto 16px}
+.hit{font-size:11px;background:var(--red);color:#fff;border-radius:20px;padding:2px 8px;vertical-align:middle}
+.center-row{justify-content:center}
+#delivery{display:inline;width:auto}
+#cartError{color:var(--red);font-weight:600}
+[hidden]{display:none!important}
+dialog{max-height:90vh;overflow-y:auto}
+#demoBox{text-align:center;margin-top:12px;padding:14px;border:2px dashed var(--red);border-radius:16px;font-weight:600}
+#demoIcon{width:54px;height:54px;margin:0 auto 8px;border-radius:50%;border:6px solid #eadbc8;border-top-color:var(--red);animation:spin 1s linear infinite}
+#demoIcon.done{border:0;background:#2e9e4f;color:#fff;font-size:30px;line-height:54px;animation:bump .5s}
+@keyframes spin{to{transform:rotate(360deg)}}
+#splash,#app{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:linear-gradient(160deg,#e8643c,var(--red) 50%,#6e1712)}
+#splash{transition:opacity .5s,visibility .5s}
+#splash.gone{opacity:0;visibility:hidden}
+#splash h2,#app h2{font-size:46px}
+.app-logo{width:110px;height:110px;margin:0;border-radius:30px;background:var(--yellow);color:var(--dark);font:68px/110px 'Lobster',cursive;animation:bump 1.5s infinite}
+.demo-bar{position:absolute;top:0;left:0;right:0;background:var(--dark);padding:10px;font-weight:800}
+.step{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:340px}
+.sum{font-size:44px;font-weight:800}
+.spinner{width:70px;height:70px;border-radius:50%;border:8px solid #fff4;border-top-color:#fff;animation:spin 1s linear infinite}
+.check{width:90px;height:90px;border-radius:50%;background:#2e9e4f;font-size:52px;line-height:90px;animation:bump .6s}
+.app-banner{text-align:center;background:var(--dark);color:var(--cream)}
+.app-banner h2{color:var(--yellow);margin-bottom:10px}
+.app-banner .btn{margin-top:16px}
+#appPay:disabled{opacity:.5}
+.parts{font-size:13px;margin-top:8px}
+.sale{text-align:center;border:3px dashed var(--red)}
+#birthday{display:inline;width:auto}
+</style>
+</head>
+<body>
+<div id="splash">
+<div class="app-logo">У</div>
+<h2>Уют</h2>
+<p>Кафе домашнего вкуса</p>
+<button type="button" class="btn" id="enter">Войти</button>
+</div>
+<header class="nav">
+  <a href="#top" class="logo">Уют</a>
+  <button type="button" id="burger" aria-label="Открыть меню" aria-expanded="false">☰</button>
+  <nav id="links">
+<a href="#about">О нас</a>
+<a href="#menu">Меню</a>
+<a href="#booking">Бронь</a>
+<a href="#banquet">Банкеты</a>
+<a href="#reviews">Отзывы</a>
+<a href="#jobs">Работа</a>
+<a href="#contacts">Контакты</a>
+</nav>
+</header>
+
+<section class="hero" id="top">
+  <div>
+    <p id="status" class="badge">Ежедневно 10:00–23:00</p>
+    <h1>Вкусно, как дома</h1>
+    <p>Горячая еда, тёплый зал и забота о каждом госте.</p>
+    <div class="actions">
+<a class="btn" href="#booking">Забронировать столик</a>
+<button type="button" class="btn light" id="party">Хочу вкусно поесть!</button>
+</div>
+  </div>
+  <svg class="hall" viewBox="0 0 400 300" role="img" aria-label="Рисунок зала кафе">
+<rect width="400" height="300" fill="#7a3b25"/>
+<rect y="220" width="400" height="80" fill="#4a2417"/>
+<rect x="35" y="55" width="120" height="105" rx="60" fill="#ffd98a"/>
+<path d="M95 55V160M35 112H155" stroke="#7a3b25" stroke-width="6"/>
+<path d="M275 0V60" stroke="#222" stroke-width="3"/>
+<path d="M240 92Q275 40 310 92Z" fill="#ffc247"/>
+<circle cx="275" cy="95" r="10" fill="#fff3c4"/>
+<rect x="185" y="185" width="180" height="14" rx="7" fill="#d9a066"/>
+<path d="M275 199V260M245 262H305" stroke="#d9a066" stroke-width="10"/>
+<ellipse cx="240" cy="182" rx="32" ry="7" fill="#fff"/>
+<ellipse cx="315" cy="182" rx="32" ry="7" fill="#fff"/>
+<circle cx="240" cy="175" r="11" fill="#c8741f"/>
+<circle cx="315" cy="175" r="11" fill="#5da34a"/>
+<path d="M50 262L40 215H85L75 262Z" fill="#c8372d"/>
+<circle cx="62" cy="195" r="26" fill="#4f8a3c"/>
+<circle cx="45" cy="210" r="17" fill="#5da34a"/>
+</svg>
+</section>
+
+<section class="section split" id="about">
+  <div class="card reveal">
+    <h2>О владельце</h2>
+    <h3>Ваше Имя</h3>
+    <p>Здравствуйте! Я владелец кафе «Уют». Хочу, чтобы каждый гость вкусно поел и захотел вернуться.</p>
+  </div>
+  <div class="card reveal">
+    <h2>Почему мы</h2>
+    <ul>
+<li>Свежие продукты</li>
+<li>Готовим после заказа</li>
+<li>Уютный зал для семьи и друзей</li>
+</ul>
+  </div>
+</section>
+
+<section class="section" id="promo">
+<div class="card promo">
+<h2>Акция: комбо «Уют»</h2>
+<p>Жареная курица + картошка фри + лимонад</p>
+<p><s>6 497 ₸</s> <b>5 799 ₸</b></p>
+<button type="button" class="btn add" data-name="Комбо «Уют»" data-price="5799">Взять комбо</button>
+</div>
+</section>
+<section class="section">
+<div class="grid">
+<div class="card sale"><h3>💵 Скидка 5%</h3><p>При оплате наличными</p></div>
+<div class="card sale"><h3>🎂 Скидка 10%</h3><p>Имениннику в день рождения, по удостоверению личности</p></div>
+</div>
+<p class="center">Скидки не суммируются и не действуют на доставку.</p>
+</section>
+<section class="section" id="menu">
+  <h2>Меню</h2>
+  <input id="search" type="search" placeholder="Поиск по меню" aria-label="Поиск по меню">
+<p class="center" id="nothing" hidden>Ничего не найдено</p>
+<div class="filters">
+<button type="button" class="chip active" data-filter="all">Всё</button>
+<button type="button" class="chip" data-filter="hot">Горячее</button>
+<button type="button" class="chip" data-filter="snack">Закуски и салаты</button>
+<button type="button" class="chip" data-filter="sweet">Десерты и напитки</button>
+</div>
+  <div class="grid">
+<article class="dish reveal" data-cat="hot">
+<svg class="pic" viewBox="0 0 200 140" aria-hidden="true">
+<rect width="200" height="140" fill="#f6c9a0"/>
+<ellipse cx="100" cy="108" rx="78" ry="20" fill="#fff"/>
+<g transform="translate(78 88) rotate(15)">
+<rect x="22" y="-6" width="30" height="12" rx="6" fill="#fff3dc"/>
+<circle cx="53" cy="-6" r="7" fill="#fff3dc"/>
+<circle cx="53" cy="6" r="7" fill="#fff3dc"/>
+<ellipse rx="34" ry="24" fill="#c8741f"/>
+<ellipse cx="-8" cy="-7" rx="17" ry="9" fill="#e59a3a"/>
+</g>
+<g transform="translate(112 72) rotate(-35)">
+<rect x="22" y="-6" width="30" height="12" rx="6" fill="#fff3dc"/>
+<circle cx="53" cy="-6" r="7" fill="#fff3dc"/>
+<circle cx="53" cy="6" r="7" fill="#fff3dc"/>
+<ellipse rx="34" ry="24" fill="#c8741f"/>
+<ellipse cx="-8" cy="-7" rx="17" ry="9" fill="#e59a3a"/>
+</g>
+</svg>
+<div class="dish-body">
+<h3>Жареная курица <span class="hit">Хит</span></h3>
+<p>Хрустящая корочка, сочное мясо</p>
+<div class="parts"><b>Состав:</b> курица, панировка, специи, растительное масло</div>
+<div class="dish-foot">
+<strong>3 899 ₸</strong>
+<button type="button" class="btn small add" data-name="Жареная курица" data-price="3899">В корзину</button>
+</div>
+</div>
+</article>
+<article class="dish reveal" data-cat="snack">
+<svg class="pic" viewBox="0 0 200 140" aria-hidden="true">
+<rect width="200" height="140" fill="#f7dfa5"/>
+<ellipse cx="100" cy="108" rx="78" ry="20" fill="#fff"/>
+<rect x="68" y="38" width="9" height="60" rx="3" fill="#ffd23f" stroke="#e0a100"/>
+<rect x="79" y="24" width="9" height="60" rx="3" fill="#ffd23f" stroke="#e0a100"/>
+<rect x="90" y="33" width="9" height="60" rx="3" fill="#ffd23f" stroke="#e0a100"/>
+<rect x="101" y="20" width="9" height="60" rx="3" fill="#ffd23f" stroke="#e0a100"/>
+<rect x="112" y="30" width="9" height="60" rx="3" fill="#ffd23f" stroke="#e0a100"/>
+<rect x="123" y="40" width="9" height="60" rx="3" fill="#ffd23f" stroke="#e0a100"/>
+<path d="M60 64H140L128 112H72Z" fill="#c8372d"/>
+</svg>
+<div class="dish-body">
+<h3>Картошка фри</h3>
+<p>Золотистая, с соусом</p>
+<div class="parts"><b>Состав:</b> картофель, растительное масло, соль, соус</div>
+<div class="dish-foot">
+<strong>1 599 ₸</strong>
+<button type="button" class="btn small add" data-name="Картошка фри" data-price="1599">В корзину</button>
+</div>
+</div>
+</article>
+<article class="dish reveal" data-cat="hot">
+<svg class="pic" viewBox="0 0 200 140" aria-hidden="true">
+<rect width="200" height="140" fill="#cfe3c0"/>
+<ellipse cx="100" cy="108" rx="78" ry="20" fill="#fff"/>
+<path d="M55 68Q55 28 100 28T145 68Z" fill="#d98c32"/>
+<rect x="50" y="68" width="100" height="11" rx="5" fill="#5da34a"/>
+<path d="M55 79H145L128 92L115 79Z" fill="#ffc53d"/>
+<rect x="52" y="84" width="96" height="17" rx="8" fill="#6b3420"/>
+<rect x="56" y="101" width="88" height="15" rx="7" fill="#d98c32"/>
+<circle cx="80" cy="45" r="2.5" fill="#fff3dc"/>
+<circle cx="100" cy="38" r="2.5" fill="#fff3dc"/>
+<circle cx="120" cy="47" r="2.5" fill="#fff3dc"/>
+<circle cx="95" cy="55" r="2.5" fill="#fff3dc"/>
+</svg>
+<div class="dish-body">
+<h3>Фирменный бургер <span class="hit">Хит</span></h3>
+<p>Говядина, сыр, овощи, соус</p>
+<div class="parts"><b>Состав:</b> булочка, говяжья котлета, сыр, салат, помидор, соус</div>
+<div class="dish-foot">
+<strong>2 799 ₸</strong>
+<button type="button" class="btn small add" data-name="Фирменный бургер" data-price="2799">В корзину</button>
+</div>
+</div>
+</article>
+<article class="dish reveal" data-cat="hot">
+<svg class="pic" viewBox="0 0 200 140" aria-hidden="true">
+<rect width="200" height="140" fill="#f3c4bb"/>
+<ellipse cx="100" cy="108" rx="78" ry="20" fill="#fff"/>
+<ellipse cx="100" cy="80" rx="68" ry="46" fill="#d98c32"/>
+<ellipse cx="100" cy="79" rx="58" ry="38" fill="#ffd35c"/>
+<circle cx="72" cy="70" r="9" fill="#b8322a"/>
+<circle cx="100" cy="58" r="9" fill="#b8322a"/>
+<circle cx="128" cy="72" r="9" fill="#b8322a"/>
+<circle cx="86" cy="95" r="9" fill="#b8322a"/>
+<circle cx="116" cy="96" r="9" fill="#b8322a"/>
+<circle cx="101" cy="78" r="9" fill="#b8322a"/>
+</svg>
+<div class="dish-body">
+<h3>Пицца «Пепперони»</h3>
+<p>30 см, много сыра</p>
+<div class="parts"><b>Состав:</b> тесто, томатный соус, моцарелла, пепперони</div>
+<div class="dish-foot">
+<strong>3 499 ₸</strong>
+<button type="button" class="btn small add" data-name="Пицца «Пепперони»" data-price="3499">В корзину</button>
+</div>
+</div>
+</article>
+<article class="dish reveal" data-cat="snack">
+<svg class="pic" viewBox="0 0 200 140" aria-hidden="true">
+<rect width="200" height="140" fill="#d7e8d0"/>
+<ellipse cx="100" cy="108" rx="78" ry="20" fill="#fff"/>
+<circle cx="70" cy="76" r="22" fill="#6fb04e"/>
+<circle cx="92" cy="62" r="22" fill="#6fb04e"/>
+<circle cx="116" cy="66" r="22" fill="#6fb04e"/>
+<circle cx="134" cy="80" r="22" fill="#6fb04e"/>
+<circle cx="105" cy="80" r="22" fill="#6fb04e"/>
+<circle cx="80" cy="72" r="8" fill="#e0483a"/>
+<circle cx="125" cy="68" r="8" fill="#e0483a"/>
+<circle cx="100" cy="60" r="7" fill="#e8b45a"/>
+<circle cx="112" cy="82" r="7" fill="#e8b45a"/>
+<circle cx="90" cy="84" r="7" fill="#e8b45a"/>
+<path d="M45 82H155Q145 120 100 120T45 82Z" fill="#fff" stroke="#ddd"/>
+</svg>
+<div class="dish-body">
+<h3>Салат «Цезарь»</h3>
+<p>Курица, сухарики, пармезан</p>
+<div class="parts"><b>Состав:</b> курица, листья салата, пармезан, сухарики, соус «Цезарь»</div>
+<div class="dish-foot">
+<strong>2 299 ₸</strong>
+<button type="button" class="btn small add" data-name="Салат «Цезарь»" data-price="2299">В корзину</button>
+</div>
+</div>
+</article>
+<article class="dish reveal" data-cat="hot">
+<svg class="pic" viewBox="0 0 200 140" aria-hidden="true">
+<rect width="200" height="140" fill="#f1d3b3"/>
+<ellipse cx="100" cy="108" rx="78" ry="20" fill="#fff"/>
+<path d="M45 70H155Q150 120 100 120T45 70Z" fill="#2f6f8f"/>
+<ellipse cx="100" cy="70" rx="55" ry="17" fill="#c9501f"/>
+<path d="M65 70q10-10 20 0t20 0t20 0" stroke="#ffe3a0" stroke-width="4" fill="none"/>
+<circle cx="80" cy="76" r="4" fill="#5da34a"/>
+<circle cx="120" cy="64" r="4" fill="#5da34a"/>
+<path d="M80 46q-10-12 0-24M105 46q-10-12 0-24M130 46q-10-12 0-24" stroke="#fff" stroke-width="4" fill="none"/>
+</svg>
+<div class="dish-body">
+<h3>Лагман</h3>
+<p>Домашняя лапша и бульон</p>
+<div class="parts"><b>Состав:</b> лапша, говядина, перец, лук, помидор, бульон, специи</div>
+<div class="dish-foot">
+<strong>2 499 ₸</strong>
+<button type="button" class="btn small add" data-name="Лагман" data-price="2499">В корзину</button>
+</div>
+</div>
+</article>
+<article class="dish reveal" data-cat="sweet">
+<svg class="pic" viewBox="0 0 200 140" aria-hidden="true">
+<rect width="200" height="140" fill="#e7d0e6"/>
+<ellipse cx="100" cy="108" rx="78" ry="20" fill="#fff"/>
+<path d="M50 70L135 48L155 68V106L50 112Z" fill="#ffe3a0"/>
+<path d="M50 70L135 48L155 68L70 84Z" fill="#fff0c4"/>
+<path d="M50 104L155 98V108L50 116Z" fill="#b87333"/>
+<circle cx="105" cy="60" r="11" fill="#c8372d"/>
+</svg>
+<div class="dish-body">
+<h3>Чизкейк</h3>
+<p>Нежный десерт с ягодой</p>
+<div class="parts"><b>Состав:</b> сливочный сыр, сливки, яйца, сахар, печенье, ягоды</div>
+<div class="dish-foot">
+<strong>1 899 ₸</strong>
+<button type="button" class="btn small add" data-name="Чизкейк" data-price="1899">В корзину</button>
+</div>
+</div>
+</article>
+<article class="dish reveal" data-cat="sweet">
+<svg class="pic" viewBox="0 0 200 140" aria-hidden="true">
+<rect width="200" height="140" fill="#c7e4ea"/>
+<ellipse cx="100" cy="108" rx="78" ry="20" fill="#fff"/>
+<path d="M72 36H128L120 116H80Z" fill="#ffe45c" stroke="#fff" stroke-width="5"/>
+<path d="M112 70L135 12" stroke="#c8372d" stroke-width="6"/>
+<circle cx="72" cy="40" r="19" fill="#ffd21f" stroke="#fff6a8" stroke-width="5"/>
+<circle cx="92" cy="70" r="6" fill="#fff6c2"/>
+<circle cx="108" cy="92" r="6" fill="#fff6c2"/>
+<circle cx="94" cy="102" r="6" fill="#fff6c2"/>
+</svg>
+<div class="dish-body">
+<h3>Домашний лимонад</h3>
+<p>Освежающий, 0,5 л</p>
+<div class="parts"><b>Состав:</b> вода, лимон, сахар, мята, лёд</div>
+<div class="dish-foot">
+<strong>999 ₸</strong>
+<button type="button" class="btn small add" data-name="Домашний лимонад" data-price="999">В корзину</button>
+</div>
+</div>
+</article>
+</div>
+</section>
+
+<section class="section" id="booking">
+  <h2>Бронь столика</h2>
+  <form class="card form" id="bookForm">
+    <label>Имя<input name="Имя" required>
+</label>
+    <label>Телефон<input name="Телефон" type="tel" required pattern="[0-9+() \-]{10,18}" placeholder="+7 700 000 00 00">
+</label>
+    <label>Дата<input name="Дата" type="date" required>
+</label>
+    <label>Время<input name="Время" type="time" min="10:00" max="22:00" required>
+</label>
+    <label>Гостей<input name="Гостей" type="number" min="1" max="20" value="2" required>
+</label>
+    <label class="wide">Пожелания<textarea name="Пожелания" rows="3">
+</textarea>
+</label>
+    <button class="btn wide">Отправить бронь в WhatsApp</button>
+  </form>
+</section>
+
+<section class="section" id="banquet">
+<h2>Банкеты и дни рождения</h2>
+<form class="card form" id="banquetForm">
+<label>Имя<input name="Имя" required></label>
+<label>Телефон<input name="Телефон" type="tel" required></label>
+<label>Дата<input name="Дата" type="date" required></label>
+<label>Гостей<input name="Гостей" type="number" min="5" max="100" value="10" required></label>
+<label class="wide">Пожелания<textarea name="Пожелания" rows="3"></textarea></label>
+<button class="btn wide">Отправить заявку в WhatsApp</button>
+</form>
+</section>
+<section class="section" id="reviews">
+  <h2>Оценка и отзывы</h2>
+  <p class="center" id="average">
+</p>
+  <form class="card form" id="reviewForm">
+    <label>Ваше имя<input name="name" required maxlength="40">
+</label>
+    <fieldset class="stars">
+<legend>Оценка</legend>
+<input type="radio" name="rating" id="s5" value="5" required>
+<label for="s5" title="5 из 5">★</label>
+<input type="radio" name="rating" id="s4" value="4" required>
+<label for="s4" title="4 из 5">★</label>
+<input type="radio" name="rating" id="s3" value="3" required>
+<label for="s3" title="3 из 5">★</label>
+<input type="radio" name="rating" id="s2" value="2" required>
+<label for="s2" title="2 из 5">★</label>
+<input type="radio" name="rating" id="s1" value="1" required>
+<label for="s1" title="1 из 5">★</label>
+</fieldset>
+    <label class="wide">Отзыв<textarea name="text" rows="3" required maxlength="500">
+</textarea>
+</label>
+    <button class="btn wide">Оставить отзыв</button>
+  </form>
+  <div class="grid" id="reviewList">
+</div>
+</section>
+
+<section class="section" id="jobs">
+  <h2>Работа у нас</h2>
+  <div class="grid">
+<div class="card job reveal">
+<h3>Повар</h3>
+<p>Опыт от 1 года</p>
+<button type="button" class="btn small pick" data-job="Повар">Откликнуться</button>
+</div>
+<div class="card job reveal">
+<h3>Официант</h3>
+<p>Можно без опыта</p>
+<button type="button" class="btn small pick" data-job="Официант">Откликнуться</button>
+</div>
+<div class="card job reveal">
+<h3>Курьер</h3>
+<p>Свой транспорт приветствуется</p>
+<button type="button" class="btn small pick" data-job="Курьер">Откликнуться</button>
+</div>
+</div>
+  <form class="card form" id="jobForm">
+    <label>Имя<input name="Имя" required>
+</label>
+    <label>Телефон<input name="Телефон" type="tel" required pattern="[0-9+() \-]{10,18}">
+</label>
+    <label>Вакансия<select name="Вакансия" id="jobSelect">
+<option>Повар</option>
+<option>Официант</option>
+<option>Курьер</option>
+</select>
+</label>
+    <label class="wide">О себе и опыте<textarea name="О себе" rows="3" required>
+</textarea>
+</label>
+    <button class="btn wide">Отправить анкету в WhatsApp</button>
+  </form>
+</section>
+
+<section class="section" id="faq">
+<h2>Частые вопросы</h2>
+<details>
+<summary>Есть ли доставка?</summary>
+<p>Напишите здесь свои условия доставки.</p>
+</details>
+<details>
+<summary>Можно отметить день рождения?</summary>
+<p>Да, оставьте заявку на бронь и напишите об этом в пожеланиях.</p>
+</details>
+<details>
+<summary>Как оплатить заказ?</summary>
+<p>Укажите здесь способы оплаты.</p>
+</details>
+</section>
+
+<section class="section">
+<div class="card app-banner">
+<h2>Хотите скачать наше приложение?</h2>
+<p><b>«Уют Pay»</b>: заказы и оплата в одном месте. Приложение ещё в разработке, здесь можно посмотреть демо.</p>
+<button type="button" class="btn" id="getApp">Посмотреть демо</button>
+</div>
+</section>
+<footer id="contacts">
+  <h2>Ждём вас!</h2>
+  <p>Ваш город, ваша улица, дом</p>
+  <p>Ежедневно с 10:00 до 23:00</p>
+  <p id="phoneText">Телефон: добавьте свой номер</p>
+<p>Оплата: Kaspi, карта, наличные</p>
+<div class="actions center-row">
+<a class="btn" href="tel:+77022088585">Позвонить</a>
+<a class="btn" href="https://wa.me/77022088585" target="_blank" rel="noopener">WhatsApp</a>
+<a class="btn light" id="map" target="_blank" rel="noopener">Как добраться</a>
+<a class="btn light" id="insta" target="_blank" rel="noopener" hidden>Instagram</a>
+<a class="btn light" id="tiktok" target="_blank" rel="noopener" hidden>TikTok</a>
+</div>
+</footer>
+
+<button type="button" class="btn cart-btn" id="cartOpen">Корзина: <span id="count">0</span>
+</button>
+<dialog id="cart">
+  <h3>Ваш заказ</h3>
+  <ul id="items">
+</ul>
+  <p>
+<span id="discount"></span>
+<br>
+<b>Итого: <span id="total">0 ₸</span>
+</b>
+</p>
+  <label><input type="checkbox" id="delivery"> Доставка 700 ₸ (от 3 000 ₸)</label>
+<input id="address" placeholder="Адрес доставки" aria-label="Адрес доставки" hidden>
+<label><input type="checkbox" id="birthday"> У меня сегодня день рождения</label>
+<label>Способ оплаты
+<select id="payment">
+<option>Kaspi (счёт на мой номер)</option>
+<option>Картой при получении</option>
+<option>Наличными</option>
+</select></label>
+<input id="payInfo" aria-label="Данные для оплаты">
+<button type="button" class="btn light" id="demoPay">Оплатить в приложении «Уют Pay» (демо)</button>
+<p id="cartError" role="alert"></p>
+<button type="button" class="btn" id="order">Заказать в WhatsApp</button>
+  <button type="button" class="btn light" id="cartClose">Закрыть</button>
+</dialog>
+<div id="app" hidden>
+<p class="demo-bar">ДЕМО: деньги не списываются</p>
+<div class="step" id="stepStart"><div class="app-logo">У</div><h2>Уют Pay</h2><p>Открываем приложение…</p></div>
+<div class="step" id="stepPay" hidden><h2>Уют Pay</h2><p>К оплате</p><p class="sum" id="appSum"></p><p id="appHint"></p><button type="button" class="btn" id="appPay">Оплатить (демо)</button><button type="button" class="btn light appBack">Вернуться на сайт</button></div>
+<div class="step" id="stepLoad" hidden><div class="spinner"></div><p>Имитация оплаты…</p></div>
+<div class="step" id="stepDone" hidden><div class="check">✓</div><h2>Демо завершено</h2><p>Чтобы отправить заказ, вернитесь на сайт и нажмите в корзине «Заказать в WhatsApp».</p><button type="button" class="btn appBack">Вернуться на сайт</button></div>
+</div>
+<div id="toast" role="status">
+</div>
+<script>
+// Номер WhatsApp: только цифры
+const PHONE = '77022088585';
+// Впишите свои данные
+const ADDRESS = 'Уральск, ваша улица, дом';
+const INSTAGRAM = ''; // ссылка на ваш Instagram
+const TIKTOK = ''; // ссылка на ваш TikTok
+const DELIVERY_PRICE = 700;
+const DELIVERY_MIN = 3000;
+const CASH_DISCOUNT = 5; // процентов
+const BIRTHDAY_DISCOUNT = 10; // процентов
+
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const money = n => n.toLocaleString('ru-RU') + ' ₸';
+
+function toast(text) {
+  const t = $('#toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function whatsapp(text) {
+  if (!PHONE) { toast('Сначала впишите номер WhatsApp в файле script.js'); return false; }
+  window.open('https://wa.me/' + PHONE + '?text=' + encodeURIComponent(text), '_blank');
+  return true;
+}
+if (PHONE) $('#phoneText').textContent = 'Телефон: +' + PHONE;
+
+// Мобильное меню
+$('#burger').onclick = () => $('#burger').setAttribute('aria-expanded', $('#links').classList.toggle('open'));
+$$('#links a').forEach(a => a.onclick = () => $('#links').classList.remove('open'));
+
+// Открыто или закрыто (по времени на устройстве гостя)
+const hour = new Date().getHours();
+$('#status').textContent = hour >= 10 && hour < 23 ? '🟢 Сейчас открыто, до 23:00' : '🔴 Сейчас закрыто, откроемся в 10:00';
+
+// Фильтр меню
+let category = 'all';
+function filterMenu() {
+  const query = $('#search').value.trim().toLowerCase();
+  let shown = 0;
+  $$('.dish').forEach(d => {
+    d.hidden = (category !== 'all' && d.dataset.cat !== category) || !d.textContent.toLowerCase().includes(query);
+    if (!d.hidden) shown++;
+  });
+  $('#nothing').hidden = shown > 0;
+}
+$$('.chip').forEach(chip => chip.onclick = () => {
+  category = chip.dataset.filter;
+  $$('.chip').forEach(c => c.classList.toggle('active', c === chip));
+  filterMenu();
+});
+$('#search').oninput = filterMenu;
+
+// Корзина
+const cart = new Map();
+let cartSum = 0;
+function renderCart() {
+  let total = 0, count = 0;
+  $('#items').replaceChildren(...[...cart].map(([name, item]) => {
+    total += item.price * item.qty;
+    count += item.qty;
+    const li = document.createElement('li');
+    const label = document.createElement('span');
+    label.textContent = `${name} × ${item.qty}`;
+    const minus = document.createElement('button');
+    minus.type = 'button';
+    minus.textContent = '−';
+    minus.setAttribute('aria-label', 'Убрать одну порцию: ' + name);
+    minus.onclick = () => { if (--item.qty === 0) cart.delete(name); renderCart(); };
+    li.append(label, minus);
+    return li;
+  }));
+  if (!count) $('#items').innerHTML = '<li>Корзина пока пустая</li>';
+  cartSum = total;
+  const birthday = $('#birthday').checked;
+  const percent = birthday ? BIRTHDAY_DISCOUNT : $('#payment').value === 'Наличными' ? CASH_DISCOUNT : 0;
+  const off = Math.round(total * percent / 100);
+  total -= off;
+  $('#discount').textContent = off ? `Скидка ${percent}%${birthday ? ' (именинник)' : ' (наличные)'}: −${money(off)}` : '';
+  if ($('#delivery').checked && count) total += DELIVERY_PRICE;
+  $('#cartError').textContent = '';
+  $('#total').textContent = money(total);
+  $('#count').textContent = count;
+}
+$$('.add').forEach(b => b.onclick = () => {
+  const { name, price } = b.dataset;
+  const item = cart.get(name) || { price: +price, qty: 0 };
+  item.qty++;
+  cart.set(name, item);
+  renderCart();
+  $('#cartOpen').classList.remove('bump');
+  void $('#cartOpen').offsetWidth;
+  $('#cartOpen').classList.add('bump');
+  toast('Добавлено: ' + name);
+});
+$('#cartOpen').onclick = () => { resetDemo(); $('#cart').showModal(); };
+$('#cartClose').onclick = () => $('#cart').close();
+$('#delivery').onchange = () => {
+  $('#address').hidden = !$('#delivery').checked;
+  renderCart();
+};
+function payField() {
+  const value = $('#payment').value;
+  const field = $('#payInfo');
+  field.value = '';
+  field.hidden = value.startsWith('Картой');
+  field.placeholder = value.startsWith('Kaspi') ? 'Номер телефона в Kaspi' : 'С какой суммы нужна сдача?';
+  field.type = value.startsWith('Kaspi') ? 'tel' : 'text';
+}
+function resetDemo() {
+  $('#demoPay').hidden = !$('#payment').value.startsWith('Kaspi');
+}
+$('#payment').onchange = () => { payField(); resetDemo(); renderCart(); };
+$('#birthday').onchange = () => renderCart();
+payField();
+resetDemo();
+
+// Начальный экран
+$('#enter').onclick = () => $('#splash').classList.add('gone');
+
+// Демо-приложение «Уют Pay»: настоящих платежей нет
+let payTimer;
+function showStep(id) {
+  $$('.step').forEach(s => s.hidden = s.id !== id);
+}
+function openApp() {
+  clearTimeout(payTimer);
+  $('#appSum').textContent = cartSum ? $('#total').textContent : '0 ₸';
+  $('#appPay').disabled = !cartSum;
+  $('#appHint').textContent = cartSum ? '' : 'Сначала добавьте блюда в корзину';
+  $('#cart').close();
+  $('#app').hidden = false;
+  document.body.style.overflow = 'hidden';
+  showStep('stepStart');
+  payTimer = setTimeout(() => showStep('stepPay'), 1500);
+}
+function closeApp() {
+  clearTimeout(payTimer);
+  $('#app').hidden = true;
+  document.body.style.overflow = '';
+}
+$('#demoPay').onclick = () => {
+  if (!cart.size) return $('#cartError').textContent = 'Корзина пустая';
+  openApp();
+};
+$('#getApp').onclick = openApp;
+$('#appPay').onclick = () => {
+  showStep('stepLoad');
+  payTimer = setTimeout(() => showStep('stepDone'), 2000);
+};
+$$('.appBack').forEach(b => b.onclick = closeApp);
+
+$('#order').onclick = () => {
+  const error = message => $('#cartError').textContent = message;
+  const delivery = $('#delivery').checked;
+  const address = $('#address').value.trim();
+  if (!cart.size) return error('Корзина пустая');
+  if (delivery && cartSum < DELIVERY_MIN) return error('Для доставки закажите от ' + money(DELIVERY_MIN));
+  if (delivery && !address) return error('Напишите адрес доставки');
+  const payment = $('#payment').value;
+  const info = $('#payInfo').value.trim();
+  if (payment.startsWith('Kaspi') && !info) return error('Напишите номер, на который выставить счёт Kaspi');
+  error('');
+  const lines = [...cart].map(([n, i]) => `${n} × ${i.qty}`);
+  whatsapp('Здравствуйте! Хочу заказать:\n' + lines.join('\n') +
+    '\n' + (delivery ? 'Доставка: ' + address : 'Самовывоз') +
+    '\nОплата: ' + payment +
+    (info ? (payment.startsWith('Kaspi') ? ', номер: ' : ', сдача с: ') + info : '') +
+    ($('#discount').textContent ? '\n' + $('#discount').textContent : '') +
+    '\nИтого: ' + $('#total').textContent);
+};
+renderCart();
+
+// Бронь и анкета на работу
+function bindForm(id, title) {
+  $(id).onsubmit = e => {
+    e.preventDefault();
+    const lines = [...new FormData(e.target)].map(([k, v]) => `${k}: ${v || '-'}`);
+    if (whatsapp(title + '\n' + lines.join('\n'))) toast('Откроется WhatsApp: нажмите там «Отправить»');
+  };
+}
+bindForm('#bookForm', 'Бронь столика');
+bindForm('#jobForm', 'Анкета на работу');
+bindForm('#banquetForm', 'Заявка на банкет');
+$('#map').href = 'https://2gis.kz/search/' + encodeURIComponent(ADDRESS);
+if (INSTAGRAM) { $('#insta').href = INSTAGRAM; $('#insta').hidden = false; }
+if (TIKTOK) { $('#tiktok').href = TIKTOK; $('#tiktok').hidden = false; }
+const now = new Date();
+$$('[name="Дата"]').forEach(i => i.min = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10));
+$$('.pick').forEach(b => b.onclick = () => {
+  $('#jobSelect').value = b.dataset.job;
+  $('#jobForm').scrollIntoView();
+});
+
+// Отзывы (хранятся только в браузере того, кто их написал)
+let reviews = [];
+try { reviews = JSON.parse(localStorage.getItem('reviews')) || []; } catch (e) {}
+function renderReviews() {
+  $('#average').textContent = reviews.length
+    ? `Средняя оценка: ${(reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1)} из 5 (отзывов: ${reviews.length})`
+    : 'Отзывов пока нет. Будьте первым!';
+  $('#reviewList').replaceChildren(...reviews.map(r => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    for (const [tag, text] of [['h3', r.name], ['p', '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating)], ['p', r.text]]) {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      card.append(el);
+    }
+    return card;
+  }));
+}
+$('#reviewForm').onsubmit = e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  reviews.unshift({ name: f.get('name'), rating: +f.get('rating'), text: f.get('text') });
+  try { localStorage.setItem('reviews', JSON.stringify(reviews)); } catch (err) {}
+  e.target.reset();
+  renderReviews();
+  toast('Спасибо за отзыв!');
+};
+renderReviews();
+
+// Анимация «еда с неба»
+$('#party').onclick = () => {
+  const food = ['🍗', '🍟', '🍔', '🍕', '🍰', '🍋'];
+  for (let i = 0; i < 30; i++) {
+    const s = document.createElement('span');
+    s.className = 'fall';
+    s.textContent = food[i % food.length];
+    s.style.left = Math.random() * 90 + '%';
+    s.style.animationDelay = Math.random() + 's';
+    s.onanimationend = () => s.remove();
+    document.body.append(s);
+  }
+  toast('Отличный выбор! Ждём вас в гости 🎉');
+};
+
+// Плавное появление блоков
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('js');
+  const watcher = new IntersectionObserver(list => list.forEach(x => {
+    if (x.isIntersecting) { x.target.classList.add('visible'); watcher.unobserve(x.target); }
+  }));
+  $$('.reveal').forEach(el => watcher.observe(el));
+}
+</script>
+</body>
+</html>
